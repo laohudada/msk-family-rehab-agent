@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Android/Capacitor
+android/app/build/
+android/build/
+android/.gradle/
+android/captures/
+android/local.properties
+
+# Large binaries & output
+*.keystore
+!debug.keystore
+
+# Database
+*.db
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Remotion output
+remotion-videos/out/
+
+# Temp files
+temp_*.txt
+
+# Logs
+*.log
+npm-debug.log*

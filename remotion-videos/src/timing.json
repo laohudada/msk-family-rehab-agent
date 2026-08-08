@@ -1,0 +1,77 @@
+{
+  "scenes": [
+    {
+      "scene": 1,
+      "startTime": 0.0,
+      "endTime": 10.7,
+      "duration": 10.7,
+      "audioDuration": 10.3,
+      "startFrame": 0,
+      "endFrame": 321,
+      "audioFile": "vo-beat1.mp3"
+    },
+    {
+      "scene": 2,
+      "startTime": 10.7,
+      "endTime": 22.76,
+      "duration": 12.06,
+      "audioDuration": 11.66,
+      "startFrame": 321,
+      "endFrame": 682,
+      "audioFile": "vo-beat2.mp3"
+    },
+    {
+      "scene": 3,
+      "startTime": 22.76,
+      "endTime": 37.85,
+      "duration": 15.09,
+      "audioDuration": 14.69,
+      "startFrame": 682,
+      "endFrame": 1135,
+      "audioFile": "vo-beat3.mp3"
+    },
+    {
+      "scene": 4,
+      "startTime": 37.85,
+      "endTime": 55.15,
+      "duration": 17.3,
+      "audioDuration": 16.9,
+      "startFrame": 1135,
+      "endFrame": 1654,
+      "audioFile": "vo-beat4.mp3"
+    },
+    {
+      "scene": 5,
+      "startTime": 55.15,
+      "endTime": 72.16,
+      "duration": 17.01,
+      "audioDuration": 16.61,
+      "startFrame": 1654,
+      "endFrame": 2164,
+      "audioFile": "vo-beat5.mp3"
+    },
+    {
+      "scene": 6,
+      "startTime": 72.16,
+      "endTime": 88.59,
+      "duration": 16.43,
+      "audioDuration": 16.03,
+      "startFrame": 2164,
+      "endFrame": 2657,
+      "audioFile": "vo-beat6.mp3"
+    },
+    {
+      "scene": 7,
+      "startTime": 88.59,
+      "endTime": 102.93,
+      "duration": 14.34,
+      "audioDuration": 13.94,
+      "startFrame": 2657,
+      "endFrame": 3087,
+      "audioFile": "vo-beat7.mp3"
+    }
+  ],
+  "totalFrames": 3092,
+  "fps": 30,
+  "totalDuration": 102.9
+}

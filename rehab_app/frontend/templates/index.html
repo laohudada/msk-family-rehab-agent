@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>肌骨康复Pro</title>
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+
+<div id="app">
+  <!-- ═══ 顶部状态栏 ═══ -->
+  <header class="header">
+    <div class="header-left"><span class="logo">🦴</span></div>
+    <div class="header-center"><h1>肌骨康复Pro</h1></div>
+    <div class="header-right"><button class="icon-btn" onclick="toggleDark()" id="dark-btn">🌙</button></div>
+  </header>
+
+  <!-- ═══ 页面容器 ═══ -->
+  <main class="main-content">
+    <!-- 首页 -->
+    <section id="page-home" class="page active">
+      <div class="greeting"><h2 id="greeting-text">下午好 👋</h2><p>今天感觉怎么样？</p></div>
+      <div class="quick-pain">
+        <div class="pain-score-card" onclick="quickLogPain()">
+          <div class="pain-number" id="home-pain-score">—</div>
+          <div class="pain-label">今日VAS</div>
+          <div class="pain-sub">点击记录</div>
+        </div>
+        <div class="streak-card">
+          <div class="streak-number" id="home-streak">0</div>
+          <div class="streak-label">🔥 连续打卡</div>
+        </div>
+      </div>
+      <div class="section"><h3>⚡ 快速开始</h3>
+        <div class="quick-actions">
+          <button class="action-card" onclick="switchPage('assess')"><span class="ac-icon">🔍</span><span>疼痛评估</span></button>
+          <button class="action-card" onclick="switchPage('plan')"><span class="ac-icon">📋</span><span>我的方案</span></button>
+          <button class="action-card" onclick="switchPage('train')"><span class="ac-icon">🏃</span><span>开始训练</span></button>
+          <button class="action-card" onclick="switchPage('learn')"><span class="ac-icon">📖</span><span>知识卡片</span></button>
+        </div>
+      </div>
+      <div class="section"><h3>📊 本周概览</h3><div class="week-stats" id="week-stats">加载中...</div></div>
+    </section>
+
+    <!-- 评估页 -->
+    <section id="page-assess" class="page">
+      <div class="page-header"><button class="back-btn" onclick="switchPage('home')">←</button><h2>疼痛评估</h2></div>
+      <div class="scroll-content">
+        <div class="card"><h4>疼痛程度</h4><div class="vas-big"><span id="vas-num">5</span>/10</div>
+          <input type="range" min="0" max="10" value="5" id="vas-inp" oninput="updateVAS()" class="vas-range"></div>
+        <div class="card"><h4>疼痛部位 (可多选)</h4><div id="body-chart" class="body-chart"></div></div>
+        <div class="card"><h5>🚩 红旗筛查</h5><div id="rf-list"></div></div>
+        <div class="card"><h5>🟡 心理社会</h5><div id="yf-list"></div></div>
+        <button class="btn-primary full" onclick="runAssess()">📊 开始评估</button>
+        <div id="assess-out"></div>
+      </div>
+    </section>
+
+    <!-- 方案页 -->
+    <section id="page-plan" class="page">
+      <div class="page-header"><button class="back-btn" onclick="switchPage('home')">←</button><h2>康复方案</h2></div>
+      <div class="scroll-content">
+        <div class="card"><h4>🎯 28天渐进方案</h4><p class="muted">基于FITT-VP+PDEI框架+42项运动库</p>
+          <div class="plan-config">
+            <select id="plan-cond" class="sel"><option value="clbp">🦴 腰背痛</option><option value="np">🔗 颈痛</option><option value="koa">🦵 膝OA</option><option value="sp">💪 肩痛</option><option value="hip">🦿 髋痛</option><option value="ankle">🦶 踝痛</option></select>
+            <select id="plan-level" class="sel"><option value="1">🟢 初级</option><option value="2">🟡 中级</option><option value="3">🔴 高级</option></select>
+          </div>
+          <button class="btn-primary full" onclick="genPlan()">🤖 生成方案</button>
+        </div>
+        <div id="plan-out"></div>
+      </div>
+    </section>
+
+    <!-- 训练页 (含专业SVG动画) -->
+    <section id="page-train" class="page">
+      <div class="page-header"><button class="back-btn" onclick="switchPage('home')">←</button><h2>运动训练</h2></div>
+      <div class="scroll-content">
+        <div class="card"><h4>🏃 选择运动</h4>
+          <div class="search-box"><input type="text" id="ex-search" placeholder="搜索运动名称/部位/类型..." class="inp" oninput="searchEx()"></div>
+          <div class="filter-chips">
+            <span class="f-chip active" onclick="filterEx('all',this)">全部</span>
+            <span class="f-chip" onclick="filterEx('spine',this)">脊柱</span>
+            <span class="f-chip" onclick="filterEx('shoulder',this)">肩</span>
+            <span class="f-chip" onclick="filterEx('knee',this)">膝</span>
+            <span class="f-chip" onclick="filterEx('hip',this)">髋</span>
+            <span class="f-chip" onclick="filterEx('cervical',this)">颈</span>
+          </div>
+          <div id="ex-list" class="ex-list"></div>
+        </div>
+        <!-- 动画+计时器 -->
+        <div class="card" id="train-active" style="display:none">
+          <div id="svg-stage" class="svg-stage"></div>
+          <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
+          <div class="timer-display"><span id="timer-text">00:00</span><span id="timer-phase">准备</span></div>
+          <div class="ex-meta"><h4 id="train-name"></h4><p id="train-desc"></p></div>
+          <div class="train-controls">
+            <button class="ctrl-btn" onclick="prevExPhase()">⏮</button>
+            <button class="ctrl-btn play-btn" id="btn-play-train" onclick="toggleTrainPlay()">▶</button>
+            <button class="ctrl-btn" onclick="nextExPhase()">⏭</button>
+            <button class="ctrl-btn sm" id="btn-speed-train" onclick="toggleSpeed()">1×</button>
+          </div>
+          <div class="rep-tracker"><span id="rep-count">0/10</span></div>
+          <div class="pain-rule-box"><span>⚡ 疼痛规则: </span><span id="pain-rule-text"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 进展页 -->
+    <section id="page-progress" class="page">
+      <div class="page-header"><button class="back-btn" onclick="switchPage('home')">←</button><h2>进展追踪</h2></div>
+      <div class="scroll-content">
+        <div class="card"><h4>📊 疼痛趋势 (30天)</h4><canvas id="pain-canvas" width="360" height="220"></canvas></div>
+        <div class="card"><h4>🔥 运动依从性</h4><div id="adherence-view"></div></div>
+        <div class="card"><h4>📝 疼痛日记</h4>
+          <div class="log-row"><input type="number" id="log-vas" min="0" max="10" placeholder="VAS 0-10" class="inp" style="width:80px">
+            <input type="text" id="log-note" placeholder="备注(可选)" class="inp" style="flex:1">
+            <button class="btn-primary" onclick="logPain()">记录</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 学习页 -->
+    <section id="page-learn" class="page">
+      <div class="page-header"><button class="back-btn" onclick="switchPage('home')">←</button><h2>知识卡片</h2></div>
+      <div class="scroll-content" id="learn-content"></div>
+    </section>
+  </main>
+
+  <!-- ═══ 底部导航 ═══ -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-page="home"><span class="nav-icon">🏠</span><span>首页</span></button>
+    <button class="nav-btn" data-page="plan"><span class="nav-icon">📋</span><span>方案</span></button>
+    <button class="nav-btn" data-page="train"><span class="nav-icon">🏃</span><span>训练</span></button>
+    <button class="nav-btn" data-page="progress"><span class="nav-icon">📈</span><span>进展</span></button>
+    <button class="nav-btn" data-page="learn"><span class="nav-icon">📖</span><span>知识</span></button>
+  </nav>
+
+  <!-- ═══ 疼痛记录弹窗 ═══ -->
+  <div id="pain-modal" class="modal" style="display:none">
+    <div class="modal-content"><h3>记录今日疼痛</h3>
+      <div class="modal-vas"><button class="vas-btn" v="0">0</button><button class="vas-btn" v="2">2</button><button class="vas-btn" v="4">4</button><button class="vas-btn" v="5">5</button><button class="vas-btn" v="6">6</button><button class="vas-btn" v="8">8</button><button class="vas-btn" v="10">10</button></div>
+      <div class="modal-vas-label"><span>无痛</span><span>剧痛</span></div>
+      <button class="btn-primary full" onclick="saveQuickPain()">保存</button>
+      <button class="btn-text" onclick="closeModal()">取消</button>
+    </div>
+  </div>
+</div>
+
+<audio id="beep-sound" preload="auto"><source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACAf39/f4B/f3+AgH9/f4B/gH9/f4B/f39/gIB/f39/gH9/f3+Af39/gIB/f3+Af4B/gH+Af39/gH+Af39/gH+Af4B/gH+Af3+Af4B/gH+Af39/gH+Af39/gH+Af4B/f3+Af4B/gH9/f4B/f3+Af39/gH9/f4B/f3+Af4B/f3+Af39/gH9/f4B/gH+Af39/gH9/f4B/f3+Af39/gH+Af39/gH+Af39/gH+Af39/gH+Af4B/gH+Af4B/f3+Af39/gH9/f4B/f3+Af4B/gH9/f4B/f4B/gH+Af39/gH9/gH+Af39/gH+Af39/gH+Af4B/gH+Af3+Af4B/gH+Af39/gH+Af4B/gH9/f4B/gH+Af39/gH+Af39/gH+Af39/gH+Af4B/gH9/f4B/f3+Af4B/gH9/f4B/f3+Af39/gH9/f4B/f4B/gH9/f4B/f3+Af39/gH+Af39/gH+Af4B/gH9/f4B/gH+Af39/gH+Af39/gH+Af39/gH9/gH+Af4B/f3+Af39/gH9/f4B/f4B/f3+Af4B/f3+Af4B/f39/gH+Af39/gH9/gH+Af39/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH9/f4B/f3+Af4B/f39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af4B/f3+Af39/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af39/f4B/f39/f4B/f3+Af39/gH9/f4B/f39/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f39/f4B/f39/gH+Af39/gH9/f4B/f3+Af39/gH9/f39/gH9/f4B/f39/f4B/f3+Af39/f39/gH9/f39/gH9/f4B/f39/gH+Af39/f4B/f39/gH9/f4B/f3+Af39/gH9/f39/gH+Af39/gH9/f4B/f3+Af39/gH9/f39/f4B/f39/gH+Af39/f4B/f39/gH9/f4B/f39/gH+Af39/f4B/f39/gH9/f39/gH9/f39/gH9/f4B/f39/gH9/f39/gH9/f4B/f39/gH9/f39/gH9/f4B/f3+Af39/gH9/f39/gH9/f4B/f39/f4B/f39/gH9/f4B/f39/gH9/f39/gH9/f4B/f3+Af39/f39/gH9/f4B/f39/gH9/f39/gH9/f4B/f39/gH9/f4B/f39/gH+Af39/f39/gH9/f4B/f39/f4B/f4B/f39/gH9/f39/f4B/f4B/f39/gH9/f4B/f39/f4B/f39/gH9/f39/f4B/f39/f4B/f4B/f39/gH9/f39/f4B/f4B/f39/gH9/f4B/f39/f4B/f39/f4B/gH9/f39/f4B/gH9/f39/f4B/gH9/f39/f4B/f39/gH9/f39/gH9/f4B/f39/gH9/f4B/f39/gH9/f4B/f39/f4B/f4B/f39/f4B/f4B/f39/gH9/f39/f4B/gH9/f39/f4B/gH9/f4B/f39/f4B/gH+Af39/f39/gH+Af39/gH+Af4B/f3+Af4B/f3+Af4B/gH9/f4B/gH+Af39/gH+Af39/gH+Af39/gH+Af39/gH+Af39/gH+Af39/gH+Af39/gH+Af4B/f3+Af39/gH9/f4B/f3+Af4B/gH9/f4B/gH+Af39/gH+Af39/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f39/gH+Af39/gH9/gH+Af39/gH+Af39/gH+Af39/gH+Af39/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f39/gH+Af39/gH9/f4B/gH9/f4B/gH+Af39/gH+Af39/gH+Af39/gH+Af39/gH+Af39/gH+Af4B/f3+Af39/f4B/f3+Af4B/f39/gH+Af39/f4B/f39/gH9/f4B/f3+Af4B/f39/gH9/f4B/f39/f4B/f39/gH9/f4B/f39/gH9/f39/f4B/f39/f4B/f39/f3+Af39/f39/gH9/f39/gH9/f39/gH9/f4B/f39/gH9/f4B/f39/gH9/f4B/f39/f4B/f4B/f39/f4B/f4B/f39/f4B/gH9/f39/f4B/gH9/f4B/f39/gH9/f39/gH9/f39/gH+Af39/f3+Af39/f39/f3+Af39/f39/gH+Af39/f4B/f3+Af39/f39/gH9/f4B/f39/f4B/gH9/f39/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af4B/f39/gH+Af39/f4B/f3+Af4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/f39/gH9/f39/gH9/f4B/f3+Af39/f39/gH9/f39/f4B/f4B/f39/gH9/f4B/f39/gH9/f39/f4B/f39/f4B/f4B/f39/gH9/f39/f4B/gH9/f39/gH9/f39/f4B/f39/gH9/f39/gH+Af39/f39/gH9/f39/f3+Af39/f4B/f3+Af39/gH9/f4B/f3+Af39/f39/gH9/f4B/f39/gH9/f39/f4B/f39/f3+Af39/f4B/f3+Af39/f3+Af4B/f3+Af39/gH9/f4B/f3+Af4B/f3+Af39/gH9/f4B/f3+Af4B/f3+Af39/gH9/f4B/f39/gH9/f4B/f39/gH9/f4B/f39/gH9/f4B/f39/gH+Af39/f4B/f3+Af39/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f39/gH+Af39/f4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af39/gH+Af4B/f3+Af4B/gH+Af39/gH+Af4B/gH+Af39/gH9/f4B/gH9/f4B/gH9/f4B/gH9/f4B/gH9/f4B/gH9/f4B/gH9/f4B/gH+Af39/gH+Af4B/f3+Af4B/gH9/f4B/gH+Af4B/f3+Af4B/f3+Af4B/gH+Af39/gH+Af39/gH+Af39/gH+Af39/gH+Af39/gH+Af39/gH+Af39/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f39/f3+Af39/f39/f4B/f39/f4B/f39/f4B/f39/f39/f4B/f3+Af39/f39/f3+Af39/f39/f3+Af39/f4B/f3+Af39/f3+Af39/f4B/f39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af4B/f39/gH+Af39/f3+Af4B/f3+Af39/f4B/gH+Af39/gH9/gH+Af39/gH+Af39/gH+Af39/gH+Af4B/f3+Af4B/f3+Af4B/gH9/f4B/gH9/f4B/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH9/f4B/gH+Af39/gH+Af39/gH+Af39/gH+Af4B/gH+Af39/gH+Af39/gH+Af39/gH9/f4B/gH9/f4B/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/gH+Af4B/f3+Af39/f3+Af39/f39/f4B/f39/f4B/f39/f3+Af39/f39/f39/f4B/f39/f4B/f39/f4B/f3+Af39/f3+Af4B/f3+Af4B/f3+Af39/f39/f39/f4B/f39/f4B/f4B/f39/f4B/f4B/f39/f4B/f4B/f39/gH9/f4B/f39/f4B/gH9/f39/gH+Af39/f39/gH+Af39/f39/f4B/f4B/f39/f4B/gH+Af39/f3+Af3+Af39/f3+Af39/f4B/f3+Af39/gH9/f4B/f3+Af39/f39/gH9/f4B/f39/gH9/f4B/f39/f4B/f4B/f39/f4B/f4B/f39/gH9/f4B/f39/gH9/f39/gH9/f4B/f39/gH9/f4B/f39/gH9/f39/f3+Af39/f3+Af39/f3+Af4B/f3+Af39/f4B/f3+Af4B/f3+Af39/f4B/f3+Af4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f39/gH9/f4B/f39/f4B/f4B/f39/f4B/gH9/f39/f4B/gH9/f4B/f39/gH9/f4B/f39/gH+Af39/f3+Af39/gH9/f4B/f3+Af4B/f3+Af39/f4B/f3+Af39/gH9/f4B/f3+Af4B/f39/gH+Af39/f4B/f3+Af39/gH9/f4B/f3+Af4B/f3+Af39/f3+Af39/f39/f4B/f3+Af39/f3+Af4B/f3+Af39/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f39/gH9/f4B/gH9/gH+Af39/gH+Af39/gH+Af4B/f3+Af4B/f3+Af4B/gH+Af39/gH+Af39/gH+Af4B/gH9/f4B/gH9/f4B/gH+Af39/gH+Af4B/f3+Af4B/f3+Af4B/gH9/f4B/gH9/f4B/gH+Af39/gH+Af39/gH+Af39/gH+Af4B/f3+Af39/gH9/f4B/f39/gH9/f4B/f39/f4B/f39/f4B/f4B/f39/f3+Af39/f39/f3+Af39/f3+Af4B/f3+Af39/f39/f4B/f39/f4B/f39/f39/f4B/f39/f3+Af39/f39/f4B/f39/f39/f3+Af39/f39/f39/f4B/f39/f4B/f39/f4B/f39/f39/f4B/f3+Af39/f3+Af4B/f3+Af4B/f3+Af39/f3+Af39/f4B/f3+Af39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af39/f4B/f3+Af39/f39/f39/f4B/f39/f4B/f39/f39/f3+Af39/f39/gH9/f4B/f39/f39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f39/f3+Af39/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f39/gH+Af39/f4B/f3+Af39/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f39/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af4B/f39/gH9/f4B/gH9/gH+Af39/gH+Af4B/gH+Af39/gH+Af4B/gH+Af39/gH+Af39/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af39/gH9/f4B/f3+Af4B/f3+Af4B/f39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af4B/f39/gH9/f4B/gH9/f3+Af4B/f3+Af39/gH9/f3+Af4B/f3+Af4B/f3+Af39/gH9/f4B/f39/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af39/f4B/f3+Af39/f39/f4B/f39/f4B/f39/f4B/f3+Af39/f3+Af4B/f3+Af39/f3+Af4B/f3+Af39/f3+Af4B/f3+Af39/f3+Af39/f3+Af39/f39/f4B/f39/f3+Af39/f39/f4B/f3+Af39/f3+Af39/f4B/f3+Af39/gH9/f4B/f3+Af4B/f3+Af39/gH9/f4B/f39/gH9/f39/f3+Af39/f39/gH9/f4B/f39/gH9/f4B/f39/gH9/f4B/f39/gH+Af39/f39/f3+Af39/f39/gH9/f4B/f39/gH9/f4B/f39/gH9/f3+Af4B/f39/gH9/f4B/f3+Af39/gH9/f4B/f39/gH9/f39/f3+Af39/f39/gH9/f4B/f39/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af39/gH9/f4B/f3+Af4B/f3+Af39/f3+Af4B/f3+Af4B/f3+Af39/gH9/f4B/f3+Af4B/f3+Af39/gH9/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af39/f3+Af4B/f3+Af39/gH9/f4B/f39/gH9/f4B/f3+Af4B/f3+Af4B/f39/f3+Af39/f39/gH9/f4B/f3+Af39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af39/gH9/f4B/f3+Af4B/f39/gH9/f4B/f39/gH+Af39/f4B/f3+Af4B/f3+Af4B/f3+Af4B/f39/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af4B/f39/gH9/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af39/f4B/f3+Af39/f3+Af4B/f39/gH9/f39/f4B/f3+Af4B/f3+Af39/gH9/f4B/f3+Af4B/f3+Af39/gH9/f4B/f39/gH9/f3+Af39/gH9/f4B/f3+Af39/gH9/f39/gH9/f4B/f39/f4B/f4B/f39/f3+Af39/f39/gH9/f4B/f39/gH9/f3+Af39/gH9/f4B/f39/gH9/f39/f3+Af4B/f3+Af39/f3+Af4B/f39/gH9/f4B/f39/gH9/f39/gH9/f4B/f39/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af39/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af39/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af39/gH9/f3+Af4B/f3+Af4B/f3+Af39/gH9/f4B/f3+Af39/gH+Af39/f39/gH+Af39/gH+Af4B/gH9/f4B/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af39/f4B/f3+Af39/gH+Af39/f4B/f3+Af4B/f3+Af39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f39/gH9/f4B/f3+Af4B/f3+Af4B/f39/gH9/f4B/f3+Af39/gH9/f3+Af4B/f3+Af4B/f3+Af39/gH9/f4B/f3+Af4B/f3+Af39/f4B/f39/gH9/f4B/f3+Af39/gH9/f39/gH9/f4B/f39/gH9/f4B/f39/gH+Af39/f39/gH+Af39/f39/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af39/f4B/f3+Af39/gH9/f4B/f3+Af4B/f3+Af39/f4B/f3+Af39/f3+Af4B/f3+Af39/gH9/f4B/f3+Af39/gH+Af39/f4B/f3+Af39/f4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/gH+Af39/gH9/f39/gH9/f39/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af39/gH9/f39/gH+Af4B/f3+Af4B/f3+Af39/gH9/f39/gH9/f4B/f3+Af4B/gH+Af39/gH+Af39/gH9/f39/gH9/f39/f3+Af39/f39/f3+Af39/f39/gH+Af39/f39/gH+Af39/f39/f3+Af39/f39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH9/f4B/gH+Af39/gH9/f4B/f3+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH9/f4B/gH+Af4B/gH+Af4B/gH+Af39/gH+Af4B/gH+Af39/gH+Af4B/gH+Af39/gH+Af39/gH9/f3+Af39/gH9/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/gH+Af39/gH+Af4B/f3+Af39/f3+Af39/f3+Af39/f3+Af39/f3+Af39/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/gH+Af39/f39/f3+Af4B/f3+Af39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/f39/f3+Af4B/f39/f3+Af39/f39/f4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/f39/gH+Af39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af39/f39/f3+Af4B/gH+Af39/f39/f4B/f3+Af39/f39/gH9/f39/gH9/f4B/f3+Af4B/f3+Af39/f39/gH9/f39/f3+Af39/f3+Af39/f3+Af39/gH9/f39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/gH+Af39/gH+Af4B/gH+Af39/gH9/f39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af39/gH+Af4B/gH9/f4B/f3+Af4B/gH+Af39/gH+Af4B/f3+Af4B/gH+Af39/gH+Af4B/f3+Af4B/gH+Af39/f39/gH+Af39/f4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/gH+Af4B/f3+Af4B/gH9/f3+Af4B/f3+Af4B/f3+Af39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH9/gH+Af4B/gH+Af39/gH+Af4B/gH+Af39/gH+Af4B/gH+Af4B/f3+Af4B/f3+Af39/f3+Af39/f3+Af39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/f3+Af39/f3+Af39/f39/gH9/f3+Af39/f3+Af4B/f3+Af39/gH+Af39/f39/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af39/f3+Af39/f39/f3+Af39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/gH+Af39/f3+Af39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/f3+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/f39/gH9/f3+Af4B/f3+Af39/f39/gH9/f3+Af39/f3+Af4B/f3+Af39/gH+Af39/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/gH+Af39/gH+Af4B/gH+Af39/gH+Af4B/f3+Af4B/gH+Af39/f39/gH+Af39/f39/gH9/f39/gH9/f3+Af39/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/gH+Af39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af39/f39/gH9/f4B/gH+Af4B/gH+Af4B/gH+Af39/gH+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af39/f3+Af4B/f3+Af39/gH9/f3+Af4B/f3+Af4B/gH+Af39/gH+Af4B/f3+Af4B/f3+Af4B/gH+Af39/gH+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/gH+Af39/f39/f3+Af39/f3+Af39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/gH+Af39/f39/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/f39/f3+Af4B/f3+Af4B/gH+Af4B/gH+Af4B/f3+Af4B/gH+Af39/gH+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af39/f39/f3+Af39/f39/gH9/f39/gH9/f39/f3+Af39/f39/f39/gH9/f39/gH+Af39/f39/f39/gH9/f39/f3+Af39/f39/gH9/f39/gH9/f3+Af4B/f3+Af4B/f3+Af39/gH+Af39/f3+Af4B/f3+Af4B/gH+Af39/f3+Af4B/gH+Af39/gH+Af4B/gH+Af39/gH+Af4B/gH+Af39/gH+Af4B/gH+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/f39/f3+Af39/f3+Af4B/f3+Af39/f39/gH9/f3+Af39/gH+Af39/f39/f3+Af39/f3+Af39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/gH+Af4B/gH+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/f3+Af39/f3+Af4B/gH+Af39/f3+Af4B/f3+Af4B/f3+Af39/gH+Af39/f3+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/gH+Af39/gH+Af39/f3+Af4B/gH+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/gH+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/f3+Af39/gH+Af39/f39/f3+Af39/f39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/gH+Af4B/f3+Af4B/f3+Af39/f3+Af39/f39/gH9/f39/gH9/f3+Af39/gH9/f39/gH+Af39/f3+Af4B/f3+Af39/gH9/f39/gH+Af39/f39/f4B/f3+Af4B/f39/gH+Af39/f39/gH+Af39/f39/gH9/f4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/f39/f3+Af39/f39/f3+Af39/f3+Af39/f39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/f3+Af39/f3+Af39/f3+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/f3+Af4B/gH+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/gH+Af4B/gH+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/gH+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/gH+Af4B/gH+Af4B/gH+Af4B/gH+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/gH+Af39/f3+Af39/gH+Af39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/gH+Af4B/gH+Af39/f39/f3+Af39/f3+Af39/f3+Af39/f3+Af39/f3+Af4B/f3+Af39/gH+Af4B/gH+Af4B/gH+Af4B/gH+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/gH+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/gH+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/f3+Af4B/gH+Af39/f3+Af39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af39/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/gH+Af39/f3+Af4B/gH+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af39/gH+Af4B/gH+Af4B/gH+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/gH+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B/f3+Af4B"/></audio>
+
+<script src="/static/js/offline-data.js"></script>
+<script src="/static/js/exercises.js"></script>
+<script src="/static/js/animation.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

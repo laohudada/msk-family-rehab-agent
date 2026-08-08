@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>肌骨家庭康复指导</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<div id="app">
+  <!-- 顶部导航 -->
+  <header class="app-header">
+    <h1>🦴 肌骨家庭康复</h1>
+    <span class="subtitle">AI运动处方 · PDEI闭环指导</span>
+  </header>
+
+  <!-- Tab切换 -->
+  <nav class="tab-bar">
+    <button class="tab active" data-tab="assess">🔍 评估</button>
+    <button class="tab" data-tab="plan">📋 方案</button>
+    <button class="tab" data-tab="train">🏃 训练</button>
+    <button class="tab" data-tab="progress">📈 进展</button>
+    <button class="tab" data-tab="learn">📖 学习</button>
+  </nav>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- Tab 1: 评估 -->
+  <!-- ═══════════════════════════════════ -->
+  <main id="tab-assess" class="tab-content active">
+    <div class="card emergency-banner" id="emergency-banner" style="display:none">
+      <div class="emergency-icon">🚨</div>
+      <div id="emergency-msg"></div>
+    </div>
+
+    <!-- VAS -->
+    <div class="card">
+      <h3>疼痛程度 (VAS 0-10)</h3>
+      <div class="vas-display">
+        <span class="vas-value" id="vas-value">5</span>
+        <span class="vas-unit">/10</span>
+      </div>
+      <input type="range" min="0" max="10" value="5" id="vas-slider" class="vas-slider">
+      <div class="vas-labels"><span>0 无痛</span><span>10 剧痛</span></div>
+    </div>
+
+    <!-- 部位 -->
+    <div class="card">
+      <h3>疼痛部位</h3>
+      <input type="text" id="pain-site" placeholder="如：下腰部正中、右膝内侧..." class="input">
+    </div>
+
+    <!-- 病种 -->
+    <div class="card">
+      <h3>最符合的情况</h3>
+      <div class="condition-grid" id="condition-grid"></div>
+    </div>
+
+    <!-- 🚩 红旗 -->
+    <div class="card red-card">
+      <h3>🚩 红旗筛查（必查）</h3>
+      <div id="red-flags-list"></div>
+    </div>
+
+    <!-- 🟡 黄旗 -->
+    <div class="card yellow-card">
+      <h3>🟡 心理社会因素</h3>
+      <div id="yellow-flags-list"></div>
+    </div>
+
+    <button class="btn btn-primary btn-lg" onclick="doAssess()">📊 查看评估结果</button>
+    <div id="assess-result" class="card" style="display:none"></div>
+  </main>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- Tab 2: 方案 -->
+  <!-- ═══════════════════════════════════ -->
+  <main id="tab-plan" class="tab-content">
+    <div class="card">
+      <h3>📋 28天渐进康复方案</h3>
+      <p class="muted">基于评估结果 + PDEI框架 + 铁律62疼痛安全规则</p>
+      <button class="btn btn-primary" onclick="generatePlan()">🤖 生成我的28天方案</button>
+    </div>
+    <div id="plan-output"></div>
+  </main>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- Tab 3: 训练 (含SVG动画) -->
+  <!-- ═══════════════════════════════════════ -->
+  <main id="tab-train" class="tab-content">
+    <div class="card">
+      <h3>🏃 运动训练</h3>
+      <div class="exercise-selector">
+        <select id="exercise-select" onchange="loadExerciseDemo()" class="input">
+          <option value="">-- 选择运动 --</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- SVG动画舞台 -->
+    <div class="card" id="animation-container">
+      <div id="animation-stage"></div>
+    </div>
+
+    <!-- 运动信息 -->
+    <div class="card" id="exercise-info" style="display:none">
+      <h3 id="ex-name"></h3>
+      <div class="info-grid">
+        <div class="info-item"><span class="label">类别</span><span id="ex-category"></span></div>
+        <div class="info-item"><span class="label">部位</span><span id="ex-bodypart"></span></div>
+        <div class="info-item"><span class="label">剂量</span><span id="ex-dose"></span></div>
+        <div class="info-item"><span class="label">频次</span><span id="ex-freq"></span></div>
+      </div>
+      <div class="pain-rule-box">
+        <h4>⚡ 疼痛可接受规则 (铁律62)</h4>
+        <p id="ex-painrule"></p>
+      </div>
+      <div class="redflag-box" id="ex-redflags-container" style="display:none">
+        <h4>🚩 停止信号</h4>
+        <p id="ex-redflags"></p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- Tab 4: 进展 -->
+  <!-- ═══════════════════════════════════ -->
+  <main id="tab-progress" class="tab-content">
+    <div class="card">
+      <h3>📈 疼痛追踪</h3>
+      <div class="pain-log">
+        <div class="pain-today">
+          <span class="big-number" id="today-vas">—</span>
+          <span class="label">今日VAS</span>
+        </div>
+        <button class="btn btn-outline" onclick="logPain()">📝 记录今日疼痛</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📊 7天趋势</h3>
+      <canvas id="pain-chart" width="360" height="200"></canvas>
+    </div>
+    <div class="card">
+      <h3>🔥 训练依从性</h3>
+      <div id="adherence-stats"></div>
+    </div>
+  </main>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- Tab 5: 学习 (母卡) -->
+  <!-- ═══════════════════════════════════ -->
+  <main id="tab-learn" class="tab-content">
+    <div class="card">
+      <h3>📖 知识卡片</h3>
+      <p class="muted">PNE疼痛神经科学教育 · 循证家庭康复指导</p>
+      <div class="filter-bar">
+        <button class="chip active" onclick="filterCards('all')">全部</button>
+        <button class="chip" onclick="filterCards('clbp')">🦴 腰背痛</button>
+        <button class="chip" onclick="filterCards('np')">🔗 颈痛</button>
+        <button class="chip" onclick="filterCards('koa')">🦵 膝OA</button>
+        <button class="chip" onclick="filterCards('sp')">💪 肩痛</button>
+        <button class="chip" onclick="filterCards('fm')">⚡ 广泛性</button>
+      </div>
+    </div>
+    <div id="cards-output"></div>
+  </main>
+
+  <!-- 底部 -->
+  <footer class="app-footer">
+    ⚠️ 本应用为AI辅助健康指导，不能替代医生诊断。运动前请咨询医生。
+  </footer>
+</div>
+
+<script src="/static/js/animations.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

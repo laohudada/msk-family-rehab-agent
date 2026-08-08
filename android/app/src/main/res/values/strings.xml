@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">肌骨家庭康复</string>
+    <string name="title_activity_main">肌骨家庭康复</string>
+    <string name="package_name">com.mskfamilyrehab.agent</string>
+    <string name="custom_url_scheme">com.mskfamilyrehab.agent</string>
+</resources>

@@ -1,0 +1,2 @@
+import React from'react';import{ErrorBoundary}from'./shared/components/ErrorBoundary';import{SubscriptionProvider}from'./core/providers/SubscriptionProvider';import{AppNavigator}from'./navigation/AppNavigator'
+const App:React.FC=()=><ErrorBoundary><SubscriptionProvider><AppNavigator/></SubscriptionProvider></ErrorBoundary>;export default App
